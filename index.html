@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oktatás ágazat – 30 kérdéses teszt</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #2563eb;
+      --good-bg: #ecfdf5;
+      --good-border: #10b981;
+      --bad-bg: #fef2f2;
+      --bad-border: #ef4444;
+      --warn-bg: #fff7ed;
+      --warn-border: #f59e0b;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1000px, calc(100% - 24px));
+      margin: 24px auto 40px;
+    }
+
+    .header-card,
+    .summary,
+    .question-card,
+    .footer-card,
+    .lock-screen {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-card {
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.8rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .summary {
+      display: none;
+      padding: 18px;
+      margin-bottom: 16px;
+      border-left: 6px solid var(--accent);
+    }
+
+    .summary.visible {
+      display: block;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .summary-item {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .summary-label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .question-card {
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+    }
+
+    .question-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .option-label input {
+      margin-top: 3px;
+      flex: 0 0 auto;
+    }
+
+    .pair-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pair-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .pair-term {
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      background: white;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .result-box.correct {
+      background: var(--good-bg);
+      border-color: var(--good-border);
+    }
+
+    .result-box.incorrect {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+    }
+
+    .result-status {
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .result-line {
+      margin: 4px 0;
+      word-break: break-word;
+    }
+
+    .footer-card {
+      padding: 20px;
+      margin-top: 18px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: white;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      background: #111827;
+      color: white;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    .lock-panel {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid var(--warn-border);
+      border-radius: 14px;
+      background: var(--warn-bg);
+    }
+
+    .lock-panel h2,
+    .lock-screen h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+
+    .pin-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .pin-row input {
+      flex: 1 1 220px;
+      min-width: 0;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    .pin-feedback {
+      margin-top: 10px;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .lock-screen {
+      padding: 22px;
+      margin-top: 24px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 700px) {
+      .container {
+        width: min(100%, calc(100% - 12px));
+        margin: 12px auto 24px;
+      }
+
+      .header-card,
+      .summary,
+      .question-card,
+      .footer-card,
+      .lock-screen {
+        border-radius: 14px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 1.45rem;
+      }
+
+      .question-title {
+        font-size: 1rem;
+      }
+
+      .option-label {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <h1>Oktatás ágazat – 30 kérdéses teszt</h1>
+      <p class="subtitle">
+        A kérdések egyenletesen épülnek az 5 feltöltött prezentáció tartalmára.
+      </p>
+    </div>
+
+    <div id="summary" class="summary" aria-live="polite">
+      <strong>Eredmény:</strong>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-label">Helyes válaszok száma</span>
+          <span id="correctCount" class="summary-value">0 / 30</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Százalékos eredmény</span>
+          <span id="percentageValue" class="summary-value">0%</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Érdemjegy</span>
+          <span id="gradeValue" class="summary-value">1 (elégtelen)</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="activeTest">
+      <form id="quizForm"></form>
+
+      <div class="footer-card">
+        <div class="actions">
+          <button id="evaluateBtn" class="primary-btn" type="button">Értékelés</button>
+        </div>
+
+        <div class="notice">
+          <strong>Fontos:</strong> ha a tanuló elhagyja az oldalt, elnavigál, másik alkalmazásra vált,
+          vagy a böngésző háttérbe kerül, a teszt azonnal érvénytelenné válik.
+        </div>
+
+        <div id="postLockPanel" class="lock-panel hidden">
+          <h2 id="postLockTitle">Lezárt teszt.</h2>
+          <div class="small">
+            A teszt kiértékelés után lezárt állapotba kerül. Újra megnyitni csak tanári PIN-kóddal lehet.
+          </div>
+
+          <div class="pin-row">
+            <input type="password" id="teacherPinAfterEval" placeholder="Tanári PIN-kód">
+            <button type="button" class="secondary-btn" id="unlockAfterEvalBtn">Feloldás PIN-kóddal</button>
+          </div>
+
+          <div id="afterEvalFeedback" class="pin-feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lockScreen" class="lock-screen hidden">
+      <h2 id="lockMessage">Lezárt teszt.</h2>
+      <p class="small">
+        A teszt ezen a böngészőn már nem indítható újra a megfelelő tanári PIN-kód nélkül.
+      </p>
+
+      <div class="pin-row">
+        <input type="password" id="teacherPinLocked" placeholder="Tanári PIN-kód">
+        <button type="button" class="secondary-btn" id="unlockLockedBtn">Feloldás PIN-kóddal</button>
+      </div>
+
+      <div id="lockedFeedback" class="pin-feedback" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '2023';
+    const STORAGE_STATUS_KEY = 'oktatasi_teszt_status_v1';
+    const STORAGE_BYPASS_KEY = 'oktatasi_teszt_admin_bypass_v1';
+
+    const STATUS_OPEN = 'open';
+    const STATUS_INVALID = 'invalid';
+    const STATUS_LOCKED = 'locked';
+
+    /*
+      A kérdések most szándékosan olvasható, szerkeszthető formában vannak.
+      Egyszerű kérdésnél, hibakeresőnél és mondatkiegészítésnél:
+      - options: a válaszlehetőségek
+      - answer: a helyes válasz indexe (0-tól indul)
+
+      Párosításnál:
+      - pairs tömb van
+      - minden párnál options és answer ugyanígy működik
+    */
+
+    const rawQuestions = [
+      {
+        id: 1,
+        source: '9. TANAK, ÉRTAK',
+        type: 'single',
+        question: 'Melyik állítás illik a tanulásban akadályozott tanulókra?',
+        options: [
+          'Nem taníthatók írni és olvasni,  csak fejlesztő foglalkozáson vesznek részt.',
+          'Speciális tantervvel tanulnak, és az írás-olvasás, egyszerű számolás elsajátítása sikeres lehet.',
+          'Csak elméleti ismereteket tanulnak, gyakorlati készségeket nem fejlesztenek.',
+          'A tanulásuk kizárólag egyéni oktatásban valósulhat meg.'
+        ],
+        answer: 1
+      },
+      {
+        id: 2,
+        source: '9. TANAK, ÉRTAK',
+        type: 'incorrect',
+        question: 'Melyik állítás HELYTELEN?',
+        options: [
+          'A TANAK és ÉRTAK az értelmi fogyatékosság két eltérő súlyossági foka.',
+          'A tanulásban akadályozott tanulók speciális tantervvel is tanulhatnak.',
+          'Az egyszerű számolás elsajátítása mindkét csoportnál sikeres lehet.',
+          'A két fogalom ugyanazt jelenti más kifejezéssel, nincs köztük IQ elkülönítés.'
+        ],
+        answer: 3
+      },
+      {
+        id: 3,
+        source: '9. TANAK, ÉRTAK',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! A határövezeti intellektusú tanuló is _______.',
+        options: [
+          'tanulásban akadályozott',
+          'hátrányos helyzetű tanuló',
+          'értelmileg akadályozott',
+          'sajátos nevelési igényű'
+        ],
+        answer: 0
+      },
+      {
+        id: 4,
+        source: '9. TANAK, ÉRTAK',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! Az értelmi fogyatékosság hátterében ______ áll.',
+        options: [
+          'mindig genetikai ok',
+          'pszichoszociális ok',
+          'az idegrendszer szerves sérülése',
+          'szerzett vírusfertőzés'
+        ],
+        answer: 2
+      },
+      {
+        id: 5,
+        source: '9. TANAK, ÉRTAK',
+        type: 'pair',
+        question: 'Párosítsd a fogalmat a hozzá leginkább illő meghatározással!',
+        pairs: [
+          {
+            term: 'Tanulásban akadályozott tanuló',
+            options: [
+              'Olyan tanuló, aki speciális tantervvel képes elsajátítani az általános iskolai tananyagot.',
+              'Az érzékszervei észlelésben súlyosan akadályozott tanuló.',
+              'Az 50 pont alatti intellektussal rendelkező tanuló.',
+              'Olyan tanuló, akinek pszichiátriai megsegítésre van szüksége.'
+            ],
+            answer: 0
+          },
+          {
+            term: 'Az értelmileg akadályozott személy',
+            options: [
+              'A genetikai okok miatt mentálisan sérült személy.',
+              'A súlyosan hallássérült tanuló.',
+              'Az a gyermek, aki pszichoszociális okok miatt súlyosan elmaradottá válik.',
+              'Az értelmi fogyatékosság súlyosabb kategóriájába tartozik.'
+            ],
+            answer: 3
+          },
+          {
+            term: 'Speciális tanterv',
+            options: [
+              'Az oktatási tartalom és haladás a tanuló szükségleteihez igazodik.',
+              'Mindenkinek azonos, változtatás nélküli tananyag.',
+              'Csak online formában használható különleges terv.',
+              'Különleges vizsgával záródó tanterv.'
+            ],
+            answer: 0
+          },
+          {
+            term: 'Egyszerű számolás',
+            options: [
+              'A Tanulásban akadályozottaknál kerülendő fejlesztési terület.',
+              'A értelmi fogyatékosság esetén is elsajátítható alapvető készség.',
+              'Az egyszerű egyenletek száolása felső tagozatban',
+              'Nem kapcsolódik a tanuláshoz, csak a fejlesztő foglalkozáson jelenik meg.'
+            ],
+            answer: 1
+          }
+        ]
+      },
+      {
+        id: 6,
+        source: '9. TANAK, ÉRTAK',
+        type: 'single',
+        question: 'Miért fontos, hogy külön nevezzük meg a tanulásban akadályozott és az értelmileg akadályozott személyeket?',
+        options: [
+          'Mert a két kategória jogi eltéréseket jelent.',
+          'Mert csak az egyik csoport tartozik a közneveléshez.',
+          'Nem fontos, mert mindkét csoport az értelmi fogyatékossághozvtartozik.',
+          'Mert a két fogalom nem teljesen azonos, pedagógiailag is elkülönítést igényelhetnek.'
+        ],
+        answer: 3
+      },
+
+      {
+        id: 7,
+        source: '10. Látássérültek',
+        type: 'single',
+        question: 'Milyen szakos gyógypedagógus foglalkozik a látássérültekkel?',
+        options: [
+          'Tiflopedagógus.',
+          'TANAK szakos gyógypedagógus',
+          'Szomatopedagógus.',
+          'Szurdopedagógus.'
+        ],
+        answer: 0
+      },
+      {
+        id: 8,
+        source: '10. Látássérültek',
+        type: 'incorrect',
+        question: 'Melyik állítás HELYTELEN?',
+        options: [
+          'A vakook vízusa 0,05 vagy ennél kevesebb.',
+          'Gyengénlátás esetén van használható látásmaradvány.',
+          'A látássérülés nem egységes kategória, a súlyossági fokozatok spektrumon helyezkednek el.',
+          'Vakság esetén a fény- és mozgásérzékelés még lehetséges.'
+        ],
+        answer: 3
+      },
+      {
+        id: 9,
+        source: '10. Látássérültek',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! A retinitis pigmentosa esetén a ______ beszűkül.',
+        options: [
+          'látótér',
+          'hallásküszöb',
+          'izomtónus',
+          'beszédtempó'
+        ],
+        answer: 0
+      },
+      {
+        id: 10,
+        source: '10. Látássérültek',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! A látássérült gyermeknél késhet a ______ .',
+        options: [
+          'ritmusérzék kialakulása',
+          'beszédhangok észlelése is',
+          'mozgásfejlődés',
+          'kognitív fejlődés megindulása'
+        ],
+        answer: 2
+      },
+      {
+        id: 11,
+        source: '10. Látássérültek',
+        type: 'pair',
+        question: 'Párosítsd a fogalmat a meghatározással!',
+        pairs: [
+          {
+            term: 'Retinitis pigmentosa',
+            options: [
+              'A látótér beszűkülésével járó állapot.',
+              'A hallásküszöb emelkedése.',
+              'A kézírás nehezítettsége.',
+              'A beszéd ritmusának zavara.'
+            ],
+            answer: 0
+          },
+          {
+            term: 'Albinizmus',
+            options: [
+              'A mozgásfejlődés zavara a látás kiesése miatt.',
+              'A beszédhangok torz képzése a vizualitás kiesése miatt.',
+              'A szem ideghártyáját is érintő állapot, amely hullámzó látásminőséget okozhat.',
+              'A látásélesség teljes elvesztése.'
+            ],
+            answer: 2
+          },
+          {
+            term: 'Milyen fontos alapelvet kell figyelembe venni a látássérültek fejlesztése során?',
+            options: [
+              'Vakság esetén kerülni kell a segédeszközhasználatot a minél teljesebb társadalmi beilleszkedés miatt.',
+              'Gyengénlátóknál a meglévő, csökkent látásmaradványt kell a végsőkig használni.',
+              'Gyengénlátóknál mindig figyeljünk a szemüveg viselésére.',
+              'Vakok esetén is be kell vezetni a síkírást.'
+            ],
+            answer: 1
+          },
+          {
+            term: 'Látássérült gyermek fejlődése',
+            options: [
+              'Nem kapcsolódik szervesen az oktatáshoz.',
+              'Minden spektrumon azonos mintázatú.',
+              'Alig függ a környezeti támogatástól.',
+              'Eltéréseket mutathat, ezért célzott fejlesztést igényel.'
+            ],
+            answer: 3
+          }
+        ]
+      },
+      {
+        id: 12,
+        source: '10. Látássérültek',
+        type: 'single',
+        question: 'Mire kell figyelni látássérült gyermek esetében a csoportban?',
+        options: [
+          'A pedagógus mindig szemben álljon a gyermekkel, hogy jobban hallja a hangot.',
+          'A gyermek információfeldolgozása lassabb, a feladatoknál időhosszabítás lehet szükséges.',
+          'A szemet dolgoztatni, tornáztatni kell órák/foglalkozások után.',
+          'Csak hallás utáni fejlesztést szabad alkalmazni.'
+        ],
+        answer: 1
+      },
+
+      {
+        id: 13,
+        source: '11. Hallássérültek',
+        type: 'single',
+        question: 'Melyik kifejezés jelöli a legsúlyosabb hallásállapotot?',
+        options: [
+          'részleges vagy teljes hallásvesztés',
+          'nagyothallás',
+          'normál hallás',
+          'siketség'
+        ],
+        answer: 0
+      },
+      {
+        id: 14,
+        source: '11. Hallássérültek',
+        type: 'incorrect',
+        question: 'Melyik állítás HELYTELEN?',
+        options: [
+          'A siket gyermek világmegismerésében a vizuális csatorna kiemelt szerepű.',
+          'A jelnyelv teljes értékű nyelvi rendszer.',
+          'A cochleáris implantáció után már nincs szükség rehabilitációra.',
+          'A siket közösség nyelvi-kulturális kisebbségként is tekint magára.'
+        ],
+        answer: 2
+      },
+      {
+        id: 15,
+        source: '11. Hallássérültek',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! A 2007-es törvény szerint a Magyar Jelnyelv a siketek elismert ______.',
+        options: [
+          'anyanyelve',
+          'vizsganyelve',
+          'segédeszköze',
+          'tantárgya'
+        ],
+        answer: 0
+      },
+      {
+        id: 16,
+        source: '11. Hallássérültek',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! A jelenleg a siketek hangsúlyos nevelési irány a bimodális, azaz ______ nevelés.',
+        options: [
+          'beszéden alapuló',
+          'frontális',
+          'kétnyelvű',
+          'integrált'
+        ],
+        answer: 2
+      },
+      {
+        id: 17,
+        source: '11. Hallássérültek',
+        type: 'pair',
+        question: 'Párosítsd a fogalmat a meghatározással!',
+        pairs: [
+          {
+            term: 'Siket kultúra',
+            options: [
+              'A közösség nyelvi-kulturális kisebbségként is meghatározhatja magát.',
+              'Az a nézet, hogy a jelnyelv nem nyelv.',
+              'Kizárólag orvosi diagnózis megnevezése.',
+              'A cochleáris implantátum műtéti neve.'
+            ],
+            answer: 0
+          },
+          {
+            term: 'Magyar jelnyelv',
+            options: [
+              'Nem alkalmas tananyagközvetítésre.',
+              'Csak átmeneti gesztusrendszer.',
+              'Kizárólag felnőttek használhatják.',
+              'Nem pantomim, hanem teljes értékű nyelv.'
+            ],
+            answer: 3
+          },
+          {
+            term: 'Cochleáris implantáció',
+            options: [
+              'Azonnal tökéletes természetes hallást ad minden esetben.',
+              'Lehetővé teheti a beszéd érzékelését, de hosszú rehabilitációt igényel.',
+              'Nem kapcsolódik a halláskárosodáshoz.',
+              'A jelnyelv teljes kiváltását jelenti.'
+            ],
+            answer: 1
+          },
+          {
+            term: 'Bimodális/kétnyelvű nevelés',
+            options: [
+              'Jelnyelven történő tananyagátadás és az írott/beszélt magyar nyelv tanítása együtt.',
+              'A beszéd teljes tiltása az iskolában.',
+              'Csak zenei fejlesztést jelent.',
+              'Kizárólag hallók számára készült módszer.'
+            ],
+            answer: 0
+          }
+        ]
+      },
+      {
+        id: 18,
+        source: '11. Hallássérültek',
+        type: 'single',
+        question: 'Miért félrevezető az a tévhit, hogy speciális beavatkozás nélkül a siket gyermek „néma maradna”?',
+        options: [
+          'Mert a siketség valójában nem érinti a kommunikációt.',
+          'Mert minden siket gyermek automatikusan megtanul beszélni segítség nélkül.',
+          'Mert a kommunikációs igénye ép, csak megfelelő vizuális vagy auditív csatorna kell hozzá.',
+          'Mert a jelnyelv a gyermekeknél egy játékos mozgássor.'
+        ],
+        answer: 2
+      },
+
+      {
+        id: 19,
+        source: '12. Mozgássérültek',
+        type: 'single',
+        question: 'Mi az egyik legfontosabb üzenet a mozgássérülésről?',
+        options: [
+          'A mozgássérülés átmeneti akadályozottság esetén is létrejön.',
+          'A mozgássérülés minden esetben értelmi akadályozottsággal is jár.',
+          'A mozgássérüléshez tanulási zavar is társul.',
+          'A mozgássérülés nem egyenlő az értelmi fogyatékossággal.'
+        ],
+        answer: 3
+      },
+      {
+        id: 20,
+        source: '12. Mozgássérültek',
+        type: 'incorrect',
+        question: 'Melyik állítás HELYTELEN?',
+        options: [
+          'A fizikai akadálymentesítés hiánya társadalmi kizáródást okozhat.',
+          'A gépelés kiválthatja a kézírást ha az állapot indokolja.',
+          'A mozgássérültek nagy többsége értelmileg is akadályozott.',
+          'Adaptív hardverekkel támogatható a tanulás.'
+        ],
+        answer: 2
+      },
+      {
+        id: 21,
+        source: '12. Mozgássérültek',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! A mozgássérülés a csontok, izmok és ______ sérülése vagy működési zavar miatt kialakult állapot.',
+        options: [
+          'gének',
+          'idegek',
+          'izületek',
+          'agykéreg'
+        ],
+        answer: 1
+      },
+      {
+        id: 22,
+        source: '12. Mozgássérültek',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! A mozgássérülés okai: a központi idegrendszer sérülései, a  ___________, és a végtaghiányok.',
+        options: [
+          'genetikai okok',
+          'pszichés eredetű sérülések',
+          'perifériás izomeredetű sérülések ',
+          'az anya alultápláltsága'
+        ],
+        answer: 2
+      },
+      {
+        id: 23,
+        source: '12. Mozgássérültek',
+        type: 'pair',
+        question: 'Párosítsd a fogalmat a meghatározással!',
+        pairs: [
+          {
+            term: 'Akadálymentesítés hiánya',
+            options: [
+              'A látótér akadályozottsága és hiánya.',
+              'A beszédhangok érthetőségének hiánya társadalmi akadályt képez.',
+              'A jelnyelv tanítása nem megoldott.',
+              'A környezet akadállyá válik, és elválaszthatja az egyént a társadalomtól.'
+            ],
+            answer: 0
+          },
+          {
+            term: 'Szem- és fejvezérlés',
+            options: [
+              'A mozgásfejlesztés egyik célja mozgássérülés esetén.',
+              'A látásjavítás speciális műtéti eljárása.',
+              'Az írásmozgás követése.',
+              'A kurzor irányítása szem- vagy fejmozgással.'
+            ],
+            answer: 3
+          },
+          {
+            term: 'AAK',
+            options: [
+              'Alkalmazott Akadémiai Képzés.',
+              'Alternatív és Augmentatív Kommunikáció.Alkalmazott Akadémiai Képzés.',
+              'Automatikus Akadálykerülő Közlekedés.',
+              'Általános Auditív Kódolás.'
+            ],
+            answer: 1
+          },
+          {
+            term: 'Szomatopedagógia',
+            options: [
+              'A mozgássérült személyek pedagógiai támogatásához kapcsolódó terület.',
+              'Sportedzői képesítés parasportolók esetében.',
+              'Látássérültek oktatására szakosodott gyógypedagógus.',
+              'MOzgássérültek elméleti oktatásának összefoglaló neve.'
+            ],
+            answer: 0
+          }
+        ]
+      },
+      {
+        id: 24,
+        source: '12. Mozgássérültek',
+        type: 'single',
+        question: 'Miben különleges a Pető-módszer?',
+        options: [
+          'Speciális mélyizommasszázzsal segíti a sérültek mozgásfejlesztését',
+          'Komplex eszközhasználattal biztosítja a fogyatékosok mozgásfejlesztését',
+          'Csak központi idegrendszeri sérült mozgásfogyatékosokkal foglalkozik.',
+          'Végtaghiány esetén segíti a művégtag használatának rehabilitációját.'
+        ],
+        answer: 2
+      },
+
+      {
+        id: 25,
+        source: '13. Beszédfogyatékosság',
+        type: 'single',
+        question: 'Melyik példa tartozik a beszéd folyamatosságának és ritmusának zavarai közé?',
+        options: [
+          'dadogás',
+          'hangképzési zavar',
+          'tetraplégia',
+          'diszfázia'
+        ],
+        answer: 0
+      },
+      {
+        id: 26,
+        source: '13. Beszédfogyatékosság',
+        type: 'incorrect',
+        question: 'Melyik állítás HELYTELEN?',
+        options: [
+          'A diszfázia a nyelvi rendszer mélyebb sérülését is jelenti.',
+          'A megkésett beszédfejlődés a legenyhébb nyelvi elmaradási forma lehet.',
+          'A gyenge iskolai teljesítmény mindig az intelligencia hiányát is jelzi beszédfogyatékosságnál.',
+          'A beszédfogyatékos gyermek SNI tanuló lehet a nevelés-oktatásban.'
+        ],
+        answer: 2
+      },
+      {
+        id: 27,
+        source: '13. Beszédfogyatékosság',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! A beszédfogyatékosság egyenes út lehet az olvasási és írási zavarokhoz, vagyis a diszlexiához és ______.',
+        options: [
+          'tetraplégiához',
+          'diszkalkuliához',
+          'diszfáziához',
+          'diszgráfiához '
+        ],
+        answer: 3
+      },
+      {
+        id: 28,
+        source: '13. Beszédfogyatékosság',
+        type: 'fill',
+        question: 'Egészítsd ki a mondatot! Ha a gyermek 2,5–3 éves korban még sem beszél, indokolt lehet ______ felkeresése.',
+        options: [
+          'foniáter',
+          'logopédus',
+          'pszichológus',
+          'mozgásterapeuta'
+        ],
+        answer: 1
+      },
+      {
+        id: 29,
+        source: '13. Beszédfogyatékosság',
+        type: 'pair',
+        question: 'Párosítsd a fogalmat a meghatározással!',
+        pairs: [
+          {
+            term: 'Diszfázia',
+            options: [
+              'A nyelvi rendszer mélyebb sérülése, amely érintheti a mondatszerkesztést és a szóhasználatot is.',
+              'A gége kóros beszűkülése miatti hangképzési zavar.',
+              'Mozgásszervi eredetű beszédzavar, mely beszédképtelenséggel is járhat.',
+              'Súlyos fokú olvasászavar felső tagozatos korban.'
+            ],
+            answer: 0
+          },
+          {
+            term: 'Fonológiai hurok',
+            options: [
+              'A fonémák/beszédhangok információinak kizárólagos feldolgozása.',
+              'Beszédhangok kialakítását segítő speciális eszköz.',
+              'A munkamemória azon része, amely a hallott információt rövid ideig tárolja.',
+              'A hangok kialakulásáról szóló jelentős elmélet.'
+            ],
+            answer: 2
+          },
+          {
+            term: 'Értékelési könnyítés',
+            options: [
+              'A tanuló teljes mentesítése minden tárgyból.',
+              'Több idő, részmentesítés, vagy segédeszköz biztosítása a számonkérésnél. ',
+              'Csak szóbeli feleletek alóli mentesítés.',
+              'A szóbeli feleletek fejlesztése gyógypedagógiai módszerekkel.'
+            ],
+            answer: 1
+          },
+          {
+            term: 'Megerősítő visszacsatolás',
+            options: [
+              'Csak az írásbeli hibák javítása a számonkéréskor.',
+              'Azonnali megszakítás és javítás helytelen beszédforma esetén.',
+              'A hibás mondat helyett a helyes forma visszamondása túlzott javítgatás nélkül.',
+              'A tanuló mondanivalójának figyelmen kívül hagyása.'
+            ],
+            answer: 2
+          }
+        ]
+      },
+      {
+        id: 30,
+        source: '13. Beszédfogyatékosság',
+        type: 'single',
+        question: 'Melyik pedagógusi hozzáállás támogatja legjobban a beszédfogyatékos tanulót?',
+        options: [
+          'A tanuló érdekében csak írásban engedjük megszólalni.',
+          'A mondata megértése esetén kimondjuk helyette, hogy gyorsabban válaszoljon, így gyorsabb legyen számára a kommunikáció.',
+          'A hibák folyamatos és türelmes javítása beszélgetés közben.',
+          'Türelem, differenciálás és a csúfolódás megelőzését szolgáló érzékenyítés.'
+        ],
+        answer: 3
+      }
+    ];
+
+    const quizForm = document.getElementById('quizForm');
+    const evaluateBtn = document.getElementById('evaluateBtn');
+
+    const summary = document.getElementById('summary');
+    const correctCountEl = document.getElementById('correctCount');
+    const percentageValueEl = document.getElementById('percentageValue');
+    const gradeValueEl = document.getElementById('gradeValue');
+
+    const activeTest = document.getElementById('activeTest');
+    const lockScreen = document.getElementById('lockScreen');
+    const lockMessage = document.getElementById('lockMessage');
+
+    const postLockPanel = document.getElementById('postLockPanel');
+    const teacherPinAfterEval = document.getElementById('teacherPinAfterEval');
+    const unlockAfterEvalBtn = document.getElementById('unlockAfterEvalBtn');
+    const afterEvalFeedback = document.getElementById('afterEvalFeedback');
+
+    const teacherPinLocked = document.getElementById('teacherPinLocked');
+    const unlockLockedBtn = document.getElementById('unlockLockedBtn');
+    const lockedFeedback = document.getElementById('lockedFeedback');
+
+    let testFinished = false;
+    let isInvalidated = false;
+    let renderedQuestions = [];
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeQuestions(data) {
+      const mixed = shuffleArray(data).map(q => {
+        const clone = JSON.parse(JSON.stringify(q));
+
+        if (clone.type === 'single' || clone.type === 'incorrect' || clone.type === 'fill') {
+          const optionObjects = clone.options.map((text, index) => ({
+            text,
+            isCorrect: index === clone.answer
+          }));
+          clone.shuffledOptions = shuffleArray(optionObjects);
+        }
+
+        if (clone.type === 'pair') {
+          clone.pairs = clone.pairs.map(pair => {
+            const optionObjects = pair.options.map((text, index) => ({
+              text,
+              isCorrect: index === pair.answer
+            }));
+            return {
+              term: pair.term,
+              shuffledOptions: shuffleArray(optionObjects)
+            };
+          });
+        }
+
+        return clone;
+      });
+
+      return mixed;
+    }
+
+    function getQuestionTypeLabel(type) {
+      if (type === 'single') return 'Egyszerű feleletválasztás';
+      if (type === 'incorrect') return 'Hibakereső feleletválasztás';
+      if (type === 'fill') return 'Mondatkiegészítés';
+      if (type === 'pair') return 'Fogalom párosítása';
+      return 'Feladat';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderQuiz() {
+      renderedQuestions = normalizeQuestions(rawQuestions);
+      quizForm.innerHTML = '';
+
+      renderedQuestions.forEach((q, index) => {
+        const card = document.createElement('section');
+        card.className = 'question-card';
+        card.dataset.questionId = q.id;
+
+        const meta = document.createElement('div');
+        meta.className = 'question-meta';
+        meta.innerHTML = `
+          <span class="badge">${index + 1}. kérdés</span>
+          <span class="badge">${escapeHtml(q.source)}</span>
+          <span class="badge">${escapeHtml(getQuestionTypeLabel(q.type))}</span>
+        `;
+        card.appendChild(meta);
+
+        const title = document.createElement('div');
+        title.className = 'question-title';
+        title.innerHTML = escapeHtml(q.question);
+        card.appendChild(title);
+
+        if (q.type === 'single' || q.type === 'incorrect' || q.type === 'fill') {
+          const optionsWrap = document.createElement('div');
+          optionsWrap.className = 'options';
+
+          q.shuffledOptions.forEach((opt, optIndex) => {
+            const optionId = `q${q.id}_opt${optIndex}`;
+            const label = document.createElement('label');
+            label.className = 'option-label';
+            label.setAttribute('for', optionId);
+
+            label.innerHTML = `
+              <input type="radio" id="${optionId}" name="q_${q.id}" value="${optIndex}">
+              <span>${escapeHtml(opt.text)}</span>
+            `;
+
+            optionsWrap.appendChild(label);
+          });
+
+          card.appendChild(optionsWrap);
+        }
+
+        if (q.type === 'pair') {
+          const pairGrid = document.createElement('div');
+          pairGrid.className = 'pair-grid';
+
+          q.pairs.forEach((pair, pairIndex) => {
+            const row = document.createElement('div');
+            row.className = 'pair-row';
+
+            const selectId = `q${q.id}_pair${pairIndex}`;
+
+            let optionsHtml = '<option value="">Válassz meghatározást...</option>';
+            pair.shuffledOptions.forEach((opt, optIndex) => {
+              optionsHtml += `<option value="${optIndex}">${escapeHtml(opt.text)}</option>`;
+            });
+
+            row.innerHTML = `
+              <div class="pair-term">${escapeHtml(pair.term)}</div>
+              <select id="${selectId}" name="q_${q.id}_pair_${pairIndex}">
+                ${optionsHtml}
+              </select>
+            `;
+
+            pairGrid.appendChild(row);
+          });
+
+          card.appendChild(pairGrid);
+        }
+
+        const resultBox = document.createElement('div');
+        resultBox.className = 'result-box';
+        resultBox.id = `result_${q.id}`;
+        card.appendChild(resultBox);
+
+        quizForm.appendChild(card);
+      });
+    }
+
+    function getGrade(percentage) {
+      if (percentage <= 39) return '1 (elégtelen)';
+      if (percentage <= 49) return '2 (elégséges)';
+      if (percentage <= 59) return '3 (közepes)';
+      if (percentage <= 79) return '4 (jó)';
+      return '5 (jeles)';
+    }
+
+    function getStatus() {
+      return localStorage.getItem(STORAGE_STATUS_KEY) || STATUS_OPEN;
+    }
+
+    function setStatus(status) {
+      localStorage.setItem(STORAGE_STATUS_KEY, status);
+    }
+
+    function showLockScreen(message) {
+      lockMessage.textContent = message;
+      activeTest.classList.add('hidden');
+      summary.classList.remove('visible');
+      lockScreen.classList.remove('hidden');
+    }
+
+    function disableAllInputs() {
+      document.querySelectorAll('input, select, button').forEach(el => {
+        if (
+          el.id !== 'teacherPinAfterEval' &&
+          el.id !== 'unlockAfterEvalBtn' &&
+          el.id !== 'teacherPinLocked' &&
+          el.id !== 'unlockLockedBtn'
+        ) {
+          el.disabled = true;
+        }
+      });
+
+      teacherPinAfterEval.disabled = false;
+      unlockAfterEvalBtn.disabled = false;
+      teacherPinLocked.disabled = false;
+      unlockLockedBtn.disabled = false;
+    }
+
+    function invalidateTest(message) {
+      if (testFinished || isInvalidated) return;
+      if (sessionStorage.getItem(STORAGE_BYPASS_KEY) === '1') return;
+
+      isInvalidated = true;
+      setStatus(STATUS_INVALID);
+      showLockScreen(message);
+    }
+
+    function setupAntiCheat() {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          invalidateTest('Sajnálom, a teszted érvénytelen lett! :(');
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        invalidateTest('Sajnálom, a teszted érvénytelen lett! :(');
+      });
+
+      window.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (!document.hasFocus()) {
+            invalidateTest('Sajnálom, a teszted érvénytelen lett! :(');
+          }
+        }, 0);
+      });
+    }
+
+    function evaluateSingleLike(question) {
+      const selected = document.querySelector(`input[name="q_${question.id}"]:checked`);
+      const userAnswer = selected ? Number(selected.value) : null;
+      const correctIndex = question.shuffledOptions.findIndex(opt => opt.isCorrect);
+      const isCorrect = userAnswer === correctIndex;
+
+      return {
+        correct: isCorrect,
+        userText: userAnswer === null ? 'Nincs válasz.' : question.shuffledOptions[userAnswer].text,
+        correctText: question.shuffledOptions[correctIndex].text
+      };
+    }
+
+    function evaluatePair(question) {
+      let allCorrect = true;
+      const userLines = [];
+      const correctLines = [];
+
+      question.pairs.forEach((pair, pairIndex) => {
+        const select = document.querySelector(`select[name="q_${question.id}_pair_${pairIndex}"]`);
+        const selectedValue = select.value === '' ? null : Number(select.value);
+        const correctIndex = pair.shuffledOptions.findIndex(opt => opt.isCorrect);
+
+        const userText = selectedValue === null ? 'Nincs válasz.' : pair.shuffledOptions[selectedValue].text;
+        const correctText = pair.shuffledOptions[correctIndex].text;
+
+        if (selectedValue !== correctIndex) {
+          allCorrect = false;
+        }
+
+        userLines.push(`${pair.term} → ${userText}`);
+        correctLines.push(`${pair.term} → ${correctText}`);
+      });
+
+      return {
+        correct: allCorrect,
+        userText: userLines.join('<br>'),
+        correctText: correctLines.join('<br>')
+      };
+    }
+
+    function renderResult(questionId, evaluation) {
+      const box = document.getElementById(`result_${questionId}`);
+      box.classList.add('visible');
+      box.classList.toggle('correct', evaluation.correct);
+      box.classList.toggle('incorrect', !evaluation.correct);
+
+      box.innerHTML = `
+        <div class="result-status">${evaluation.correct ? 'Helyes válasz.' : 'Helytelen válasz.'}</div>
+        <div class="result-line"><strong>Saját válasz:</strong><br>${evaluation.userText}</div>
+        <div class="result-line"><strong>Helyes válasz:</strong><br>${evaluation.correctText}</div>
+      `;
+    }
+
+    function evaluateQuiz() {
+      if (getStatus() !== STATUS_OPEN || testFinished || isInvalidated) return;
+
+      let correctCount = 0;
+
+      renderedQuestions.forEach(question => {
+        const evaluation = question.type === 'pair'
+          ? evaluatePair(question)
+          : evaluateSingleLike(question);
+
+        if (evaluation.correct) {
+          correctCount += 1;
+        }
+
+        renderResult(question.id, evaluation);
+      });
+
+      const percentage = Math.round((correctCount / renderedQuestions.length) * 100);
+      const grade = getGrade(percentage);
+
+      correctCountEl.textContent = `${correctCount} / ${renderedQuestions.length}`;
+      percentageValueEl.textContent = `${percentage}%`;
+      gradeValueEl.textContent = grade;
+
+      summary.classList.add('visible');
+
+      testFinished = true;
+      setStatus(STATUS_LOCKED);
+      disableAllInputs();
+      postLockPanel.classList.remove('hidden');
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
+
+    function adminUnlock(pinInput, feedbackEl) {
+      const pin = pinInput.value.trim();
+
+      if (pin === ADMIN_PIN) {
+        feedbackEl.textContent = 'Sikeres feloldás. A teszt újraindul.';
+        sessionStorage.setItem(STORAGE_BYPASS_KEY, '1');
+        localStorage.removeItem(STORAGE_STATUS_KEY);
+
+        setTimeout(() => {
+          location.reload();
+        }, 250);
+      } else {
+        feedbackEl.textContent = 'Hibás PIN-kód.';
+      }
+    }
+
+    function initLockedStateIfNeeded() {
+      const status = getStatus();
+
+      if (status === STATUS_INVALID) {
+        showLockScreen('Sajnálom, a teszted érvénytelen lett! :(');
+        return true;
+      }
+
+      if (status === STATUS_LOCKED) {
+        showLockScreen('Lezárt teszt.');
+        return true;
+      }
+
+      return false;
+    }
+
+    sessionStorage.removeItem(STORAGE_BYPASS_KEY);
+
+    renderQuiz();
+
+    if (!initLockedStateIfNeeded()) {
+      setupAntiCheat();
+    }
+
+    evaluateBtn.addEventListener('click', evaluateQuiz);
+    unlockAfterEvalBtn.addEventListener('click', () => adminUnlock(teacherPinAfterEval, afterEvalFeedback));
+    unlockLockedBtn.addEventListener('click', () => adminUnlock(teacherPinLocked, lockedFeedback));
+  </script>
+</body>
+</html>
